@@ -28,7 +28,7 @@ public class BookingService {
         if (flight.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flight not found");
         }
-        if (flight.get().seatsLeft() == 0) {
+        if (flight.get().getSeatsLeft() == 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Flight is sold out");
         }
 
@@ -37,7 +37,7 @@ public class BookingService {
 
         Booking booking = new Booking(
                 reference,
-                flight.get().flightNumber(),
+                flight.get().getFlightNumber(),
                 request.passengerName(),
                 request.email());
 
