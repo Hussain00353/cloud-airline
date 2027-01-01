@@ -1,11 +1,11 @@
 package com.cloudairline.backend.booking;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.cloudairline.backend.flight.Flight;
@@ -15,13 +15,14 @@ import com.cloudairline.backend.flight.FlightService;
 public class BookingService {
 
     private final FlightService flightService;
-    private final List<Booking> bookings = new ArrayList<>();
-    private int nextNumber = 1001;
+    private final BookingRepository bookingRepository;
 
-    public BookingService(FlightService flightService) {
+    public BookingService(FlightService flightService, BookingRepository bookingRepository) {
         this.flightService = flightService;
+        this.bookingRepository = bookingRepository;
     }
 
+    @Transactional
     public Booking createBooking(BookingRequest request) {
         Optional<Flight> flight = flightService.findByFlightNumber(request.flightNumber());
 
@@ -32,25 +33,22 @@ public class BookingService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Flight is sold out");
         }
 
-        String reference = "BK" + nextNumber;
-        nextNumber++;
+        flight.get().bookSeat();
 
         Booking booking = new Booking(
-                reference,
+                newReference(),
                 flight.get().getFlightNumber(),
                 request.passengerName(),
                 request.email());
 
-        bookings.add(booking);
-        return booking;
+        return bookingRepository.save(booking);
     }
 
     public Optional<Booking> findByReference(String reference) {
-        for (Booking booking : bookings) {
-            if (booking.reference().equalsIgnoreCase(reference)) {
-                return Optional.of(booking);
-            }
-        }
-        return Optional.empty();
+        return bookingRepository.findByReference(reference.toUpperCase());
+    }
+
+    private String newReference() {
+        return UUID.randomUUID().toString().substring(0, 6).toUpperCase();
     }
 }

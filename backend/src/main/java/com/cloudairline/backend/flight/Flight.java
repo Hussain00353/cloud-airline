@@ -49,4 +49,8 @@ public class Flight {
     public int getSeatsLeft() {
         return seatsLeft;
     }
+
+    public void bookSeat() {
+        seatsLeft = seatsLeft - 1;
+    }
 }
