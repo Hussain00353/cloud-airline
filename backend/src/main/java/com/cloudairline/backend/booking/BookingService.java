@@ -24,7 +24,7 @@ public class BookingService {
 
     @Transactional
     public Booking createBooking(BookingRequest request) {
-        Optional<Flight> flight = flightService.findByFlightNumber(request.flightNumber());
+        Optional<Flight> flight = flightService.findByFlightNumberForBooking(request.flightNumber());
 
         if (flight.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flight not found");

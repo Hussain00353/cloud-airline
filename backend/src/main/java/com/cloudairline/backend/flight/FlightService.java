@@ -33,4 +33,12 @@ public class FlightService {
         }
         return flightRepository.findById(flightNumber.toUpperCase());
     }
+
+    
+    public Optional<Flight> findByFlightNumberForBooking(String flightNumber) {
+        if (flightNumber == null) {
+            return Optional.empty();
+        }
+        return flightRepository.findWithLockByFlightNumber(flightNumber.toUpperCase());
+    }
 }
